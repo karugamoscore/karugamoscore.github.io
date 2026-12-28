@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>カルガモスコア｜ゴルフのスコアを、かんたんに記録。</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="＋と−のボタンで打数を入力するゴルフのスコアアプリ。一緒に回る人のスコアも、同じ画面で見られます。">
+<link rel="canonical" href="https://karugamoscore.github.io/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="カルガモスコア"><meta property="og:title" content="カルガモスコア｜ゴルフのスコアを、かんたんに記録。"><meta property="og:description" content="＋と−のボタンで打数を入力するゴルフのスコアアプリ。一緒に回る人のスコアも、同じ画面で見られます。"><meta property="og:url" content="https://karugamoscore.github.io/"><meta property="og:image" content="https://karugamoscore.github.io/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFCB3D"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@800&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F6EFDF;--ink:#143A2C;--deep:#1D4B3B;--red:#E8432F;--org:#FF8F1F;--yel:#FFCB3D;--sky:#AFDAF3;--sal:#FF9C78;--pad:22px;color-scheme:light}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--cream);color:var(--ink);font:700 16px/1.8 'Zen Kaku Gothic New',sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.n{font-family:Rubik,sans-serif;font-weight:800;line-height:1}
+h1,h2{font-weight:900;line-height:1.22;letter-spacing:-.02em}
+h1{font-size:clamp(29px,8.7vw,42px)}h2{font-size:clamp(34px,10vw,48px)}
+
+img{display:block;user-select:none;-webkit-user-drag:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+section{position:relative;overflow:hidden;padding:56px var(--pad) 64px}
+/* 数字の窓 */
+.w{position:relative;--dx:0;--dy:0}
+.w>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pane{position:absolute;inset:0;overflow:hidden;-webkit-mask:var(--m) 0 0/100% 100% no-repeat;mask:var(--m) 0 0/100% 100% no-repeat}
+.vw{position:absolute;inset:-9% -6%;transform:translate3d(calc(var(--dx)*1%),calc(var(--dy)*1%),0);will-change:transform}
+.sc{position:absolute;inset:0;background:var(--i) var(--bx,50%) var(--by,100%)/var(--bs,cover) no-repeat;opacity:0;transition:opacity 1.4s}
+.w[data-w=sun] .sc.sun,.w[data-w=cloud] .sc.cloud,.w[data-w=rain] .sc.rain{opacity:1}
+.fx{position:absolute;inset:0;opacity:0;transition:opacity 1.2s;pointer-events:none}
+.w[data-w=sun] .fx.sun,.w[data-w=cloud] .fx.cloud,.w[data-w=rain] .fx.rain{opacity:1}
+.fx.sun{background:linear-gradient(115deg,transparent 30%,#fff7 38%,transparent 46%,transparent 54%,#fff5 58%,transparent 66%) 0 0/220% 100%;animation:beam 9s ease-in-out infinite alternate}
+@keyframes beam{to{background-position:90% 0}}
+.fx.cloud{background:radial-gradient(60% 22% at 30% 18%,#fff9,transparent),radial-gradient(50% 18% at 80% 34%,#fff7,transparent) 0 0/200% 100%;animation:beam 16s linear infinite alternate}
+.drops{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='240' stroke='%23fff' stroke-linecap='round'%3E%3Cpath d='M20 10l-7 34M80 60l-6 28M150 20l-8 40M50 130l-7 34M120 150l-6 30M170 190l-5 26M15 200l-5 24' stroke-width='2.4' stroke-opacity='.6'/%3E%3C/svg%3E") 0 0/180px 240px;animation:drop .62s linear infinite}
+@keyframes drop{to{background-position:-50px 240px}}
+.walk{position:absolute;bottom:2%;height:var(--wh,17%);left:0;width:100%;animation:walk 24s linear infinite}
+.walk img{position:absolute;bottom:0;height:100%}.walk img+img{height:52%}
+@keyframes walk{from{transform:translateX(-22%)}to{transform:translateX(125%)}}
+.pop .pane,.pop .edge{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{0%{transform:scale(1.06,.86)}100%{transform:none}}
+.duck{position:absolute;pointer-events:none;z-index:3}
+.r{opacity:0;transform:translateY(46px);transition:opacity .7s,transform .9s cubic-bezier(.2,.9,.2,1)}.r.in{opacity:1;transform:none}
+.off *{animation-play-state:paused!important}
+.hl{font-size:15px;margin-bottom:10px}.hl b{font:800 24px/1 Rubik;margin-right:8px}
+/* 1 はじめ */
+#top{--bg:var(--yel);background:var(--bg);transition:background-color 1.2s,color 1.2s;min-height:100svh;padding:0;display:flex;flex-direction:column}
+#top[data-w=cloud]{--bg:var(--sky)}#top[data-w=rain]{--bg:var(--deep);color:var(--cream)}
+.logo{position:absolute;right:var(--pad);top:20px;font-size:15px;font-weight:900;z-index:4}
+.wx{position:absolute;right:calc(var(--pad) - 8px);top:52px;z-index:4;display:grid;justify-items:end}
+.wx button{padding:5px 8px;font-weight:900;font-size:20px;line-height:1.5;opacity:.42;transition:opacity .4s}.wx button[aria-pressed=true]{opacity:1}
+#hw{width:100%;margin-top:14px}
+#top .duck{height:min(27svh,54vw);left:3vw;bottom:-14px;opacity:0;transition:opacity .5s}#top .duck.on{opacity:1}
+.stage{position:relative}
+.lead{padding:26px var(--pad) 40px;position:relative;z-index:4}.lead p{margin-top:14px}
+.soon{display:inline-block;white-space:nowrap;margin-top:18px;border:3px solid currentColor;border-radius:99px;padding:8px 20px;font-weight:900}
+/* 1番 */
+#h1{background:var(--f,var(--cream));color:var(--k,var(--ink));transition:color .22s}
+.wipe{position:absolute;top:-4%;bottom:-4%;left:-26vw;width:152vw;border-radius:14vw/50%;transform:translate3d(-152vw,0,0);will-change:transform;backface-visibility:hidden;pointer-events:none}#h1>.two{z-index:2}
+.runner{position:absolute;z-index:3;pointer-events:none}.runner img{height:100%;width:auto}
+.puff{position:absolute;bottom:0;width:15%;aspect-ratio:1;border-radius:50%;background:#fff;opacity:0}
+#h1>*:not(.wipe){position:relative}
+#h1 .w{width:min(88vw,56svh);margin-left:-3vw}
+#h1 .duck{position:absolute;height:min(48vw,31svh);right:-8px;bottom:-10px}
+.pm{display:flex;align-items:center;justify-content:space-between;margin:26px 0 40px}
+.pm button{flex:none;width:88px;height:88px;border-radius:50%;background:var(--ink);transition:transform .12s;display:grid;place-content:center;box-shadow:0 0 0 3px var(--cream)}
+.pm button:active{transform:scale(.88)}.pm svg{width:38px;stroke:var(--cream);stroke-width:7;stroke-linecap:round}
+.nm{font-size:23px;font-weight:900;text-align:center;line-height:1.3}
+/* 9番 */
+#h9{background:var(--sky)}
+.four{align-items:end;display:grid;grid-template-columns:1fr 1fr;gap:22px 14px;margin:30px 0 36px}
+.four figure{position:relative}.four figcaption{margin-top:8px;font-weight:900;font-size:17px}
+.four .gh{position:absolute;inset:0;fill:none;stroke:var(--ink);stroke-width:9;stroke-dasharray:2 22;stroke-linecap:round;overflow:visible}
+.four .w{transform:scale(.7,0);transform-origin:50% 100%;transition:transform .7s cubic-bezier(.2,1.5,.4,1)}.four .on .w{transform:none}.four .on .gh{opacity:0}
+#h9 h2{font-size:clamp(26px,8vw,48px)}
+/* 12番 */
+#h12{background:var(--red);color:var(--cream);padding-bottom:0}
+#h12 .rays{position:absolute;left:50%;top:34%;width:260vmax;height:260vmax;margin:-130vmax;background:repeating-conic-gradient(#fff1 0 9deg,transparent 9deg 18deg);animation:spin 90s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
+#h12 .in12{position:relative;height:min(112vw,66svh);margin:18px 0 30px}#h12 .w{height:100%;margin-left:2vw}
+#h12 .duck{height:62%;right:-6px;bottom:-4px}
+.faces{display:grid;grid-template-columns:repeat(4,1fr);margin:44px calc(var(--pad)*-1) 0;position:relative}
+.faces div{aspect-ratio:.82;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;padding-top:10px;font-weight:900;font-size:12px;line-height:1.2}
+.faces b{font-size:30px}.faces img{height:58%;margin-bottom:-4%}
+/* 17番 */
+#h17{background:#0F2C22;color:var(--cream)}
+#h17>.drops{position:absolute;inset:0;opacity:.35}
+#h17 .in17{position:relative;margin:18px 0 34px}#h17 .w{width:min(92vw,60svh);margin-left:-5vw}
+#h17 .duck{height:min(52vw,34svh);right:-10px;bottom:-14px}
+.ph{border-radius:34px;border:7px solid #0a1d16;box-shadow:0 0 0 2px #ffffff30;overflow:hidden;width:min(62vw,270px);margin:38px auto 0;position:relative}.ph img{width:100%}
+/* 18番 */
+#end{background:var(--org)}
+.one{width:min(76vw,360px);margin:34px auto 0;border-radius:18px;transform:rotate(-3deg);box-shadow:14px 16px 0 var(--ink)}
+/* 取り込み */
+#imp{background:var(--sky)}#imp h2{font-size:clamp(24px,7.9vw,44px)}
+.imp{container-type:inline-size;position:relative;margin-top:34px;width:100%;max-width:440px;margin-inline:auto}
+.imp .in{position:relative;font-size:4cqw}
+.shs{position:relative;height:47cqw}
+.sh{position:absolute;top:0;width:35cqw;height:56cqw;background:#fff;border-radius:4.4cqw;box-shadow:0 0 0 .9cqw var(--ink);padding:3.6cqw 3.9cqw 3.6cqw 2.4cqw;font:400 2.7cqw/1.35 sans-serif;color:#4b4f55;opacity:0;transform:translateY(-30cqw) rotate(0)}
+.on .sh{opacity:1;transform:rotate(var(--t));transition:transform .7s cubic-bezier(.2,1.4,.4,1) var(--w),opacity .2s var(--w)}
+.sh:nth-child(1){left:0;--t:-5deg;--w:0s}.sh:nth-child(2){left:32.5cqw;top:2cqw;--t:1.5deg;--w:.16s}.sh:nth-child(3){left:65cqw;top:0;--t:6deg;--w:.32s}
+.sh{padding:0!important;overflow:hidden}.sh u{display:block;text-decoration:none;font-weight:700;color:#1f2328}
+.sh i{font-style:normal}.sh i b{color:inherit;border-radius:1.4cqw;transition:background .3s,color .3s}.sh i b.go{background:var(--yel)!important;color:var(--ink)!important}
+/* 3つとも架空のアプリ。色も並べ方も書体も変える */
+.s1 u{background:#2F6BD8;color:#fff;font-size:3cqw;text-align:center;padding:3cqw 0 2.6cqw}
+.s1 i{display:grid;grid-template-columns:1fr auto;align-items:center;margin:0 4.8cqw 0 2.4cqw;padding:2.6cqw 0;border-bottom:1px solid #d9dce0;font-size:2.5cqw}
+.s1 em{font-style:normal;font-weight:700;font-size:3cqw;color:#1f2328}.s1 b{font:700 6cqw/1 sans-serif;padding:.8cqw 1cqw;color:#2F6BD8!important}
+.s2{background:#191C24!important;color:#A9AFBD!important}.s2 u{color:#fff;font:800 4cqw/1 Rubik,sans-serif;padding:3.6cqw 3cqw 2.4cqw}
+.s2 i{display:block;background:#2A2F3B;border-radius:3cqw;margin:0 3.8cqw 1.8cqw 2cqw;padding:2.2cqw 2cqw 1.9cqw;font-size:2.4cqw;line-height:1.3}
+.s2 i>span{display:flex;justify-content:space-between;align-items:center}.s2 b{font:800 7.4cqw/1 Rubik,sans-serif;color:#5FE3C0!important;padding:.4cqw .9cqw;margin-left:-.9cqw}.s2 em{font-style:normal;display:block;color:#fff;margin-top:1cqw;font-weight:700;font-size:2.7cqw}
+.s3{background:#FBF7FA!important}.s3 u{color:#7A2E63;font:700 3.5cqw/1 'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;padding:3.6cqw 0 2.6cqw;text-align:center;border-bottom:.7cqw double #7A2E63;margin:0 3cqw 2.4cqw}
+.s3 i{display:block;margin:0 2.6cqw 2.2cqw;font-size:2.4cqw}.s3 em{font-style:normal;display:block;color:#3a2a35;font-weight:700;margin-bottom:.8cqw}
+.s3 i>span{display:grid;grid-template-columns:1fr 1fr 1.5fr;border:1px solid #C9A9BF;background:#fff;text-align:center}.s3 i>span>span{border-right:1px solid #C9A9BF;padding:.7cqw 0;line-height:1.35;font-size:2.9cqw}.s3 small{display:block;font-size:1.9cqw;color:#7A2E63}.s3 b{font:700 5.2cqw/1 sans-serif;align-self:center;justify-self:center;padding:.7cqw .8cqw;color:#3a2a35!important}
+.gr{position:relative;z-index:2;background:var(--cream);border-radius:7cqw;padding:6cqw 5cqw 5cqw;box-shadow:2.4cqw 2.8cqw 0 var(--ink);display:grid;grid-template-columns:repeat(6,1fr);gap:1.6cqw;align-items:end;height:58cqw}
+.gr div{height:calc(var(--h)*1%);background:#E3D8BC;border-radius:3cqw;transform:scaleY(0);transform-origin:50% 100%;position:relative}
+.gr div.up{transform:none;transition:transform .55s cubic-bezier(.2,1.5,.4,1)}
+.gr div:nth-child(4){background:var(--yel)}.gr div:nth-child(6){background:var(--ink);color:var(--cream)}
+.gr b{position:absolute;inset:auto 0 2.6cqw;text-align:center;font:800 5.4cqw/1 Rubik,sans-serif}
+.chip{position:absolute;z-index:4;font:800 6.4cqw/1 Rubik,sans-serif;background:var(--yel);color:var(--ink);border-radius:2cqw;padding:1.2cqw 1.6cqw;pointer-events:none;left:0;top:0}
+/* できること */
+#can{background:var(--cream)}
+.tl{display:grid;gap:44px;margin-top:34px}.tl>div{display:grid;gap:14px}
+.tl .w{height:min(52vw,220px);justify-self:start}.tl p{font-size:19px;line-height:1.5;font-weight:900}
+/* おわり */
+#next{background:var(--yel);min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:26px;padding-top:14px}
+#next .nx{position:relative;margin:0 calc(var(--pad)*-1) 30px}#nw{width:100%}
+#next .duck{height:min(27svh,54vw);left:3vw;bottom:-14px}
+footer{font-size:14px;margin-top:34px}
+#h12 h2,#end h2{font-size:clamp(32px,9.4vw,46px)}
+@media(min-width:620px) and (min-aspect-ratio:1/1){
+ #h12 h2,#end h2{font-size:clamp(28px,4.2vw,76px)}#h17 h2{font-size:clamp(22px,3.7vw,68px);white-space:nowrap}
+ .mb{display:none}
+ :root{--pad:clamp(28px,5vw,90px)}
+ h1{font-size:clamp(17px,2.62vw,50px)}#next h2{font-size:clamp(22px,3.2vw,60px)}h2{font-size:clamp(30px,4.6vw,84px)}body{font-size:clamp(14px,1.3vw,20px)}
+ section{padding-block:clamp(44px,7vw,120px)}
+ .hl{font-size:clamp(15px,1.5vw,22px)}.hl b{font-size:clamp(24px,2.8vw,44px)}
+ #top{min-height:max(100svh,46vw);justify-content:center}
+ #hw{width:min(69vw,138svh);margin:0 0 0 -1.5vw}#top .duck{height:min(24vw,46svh);left:31vw;bottom:-4vw}
+ .lead{position:absolute;right:var(--pad);bottom:5svh;padding:0;width:26vw}.lead p{margin-top:.8em}
+ .logo{font-size:clamp(15px,1.4vw,22px);top:28px}.wx{top:68px}.wx button{font-size:clamp(18px,1.9vw,32px)}
+ .two{display:grid;grid-template-columns:1.12fr 1fr;gap:5vw;align-items:center}
+ #h1 .w{width:min(46vw,84svh)}#h1 .duck{height:min(25vw,46svh);right:auto;left:min(29vw,54svh)}
+ .pm{justify-content:flex-start;gap:28px;margin:0 0 4vw}.nm{min-width:7.2em;font-size:clamp(20px,2vw,32px)}
+ .pm button{width:clamp(72px,8vw,120px);height:clamp(72px,8vw,120px)}
+ #h9 h2{font-size:clamp(28px,4.6vw,84px)}.four{align-items:end;grid-template-columns:repeat(4,1fr);gap:2vw;margin:3.4vw 0 3.4vw}
+ .side{display:grid;grid-template-columns:1.2fr 1fr;gap:5vw;align-items:end}
+ #h12 .in12{height:min(44vw,80svh);margin:0}#h12 .w{margin-left:3vw}#h12 .duck{right:auto;left:min(17vw,31svh);height:70%}
+ .faces{grid-template-columns:repeat(8,1fr);margin-top:5vw}.faces div{font-size:clamp(11px,1.1vw,17px)}.faces b{font-size:clamp(26px,3.4vw,58px)}
+ #h17 .in17{margin:0}#h17 .w{width:min(39vw,78svh);margin-left:-2vw}#h17 .duck{height:min(20vw,40svh);right:auto;left:min(21vw,42svh)}
+ #h17 .two{grid-template-columns:1.3fr 1fr .62fr;gap:3vw}.ph{width:100%;max-width:300px;margin:0}
+ #imp .two{grid-template-columns:1fr .9fr}#imp h2{font-size:clamp(26px,3.9vw,72px)}.imp{margin-top:0;max-width:min(40vw,74svh)}
+ #end .two{grid-template-columns:1fr .8fr}.one{margin:0 auto;width:min(34vw,380px)}
+ .tl{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:3vw;margin-top:4vw}.tl .w{height:min(14vw,250px)}.tl p{font-size:clamp(14px,1.5vw,23px)}
+ #next{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:4vw}#nw{width:min(56vw,112svh)}#next .nx{margin:0 0 0 -2vw;align-self:center}#next .duck{height:min(22vw,42svh);left:auto;right:-2vw;bottom:-2vw}
+}
+@media(min-width:620px) and (max-width:860px) and (min-aspect-ratio:1/1){
+ #hw{width:min(62vw,138svh)}#top .duck{left:27vw}.lead{width:31vw}.lead p{font-size:12px}.soon{font-size:12px;padding:6px 14px}
+ .side p,#h17 p{font-size:12px}#h12 h2{font-size:25px}.side{grid-template-columns:1.36fr 1fr;gap:4vw}
+ .pm{gap:12px}.pm button{width:66px;height:66px}.pm svg{width:28px}.nm{min-width:6.6em;font-size:18px}.tl p{font-size:12.5px}.faces div{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.r{opacity:1;transform:none}}
+</style></head><body>
+
+<section id="top" data-w="sun">
+ <div class="logo">カルガモスコア</div>
+ <div class="wx" role="group" aria-label="天気を変える"><button data-w="sun">晴れ</button><button data-w="cloud">くもり</button><button data-w="rain">雨</button></div>
+ <div class="stage"><div class="w" id="hw" data-s="hill" role="img" aria-label="83。数字の中にゴルフ場の景色が見える"></div><img class="duck on" data-d="sun" src="duck/joy.webp" alt=""><img class="duck" data-d="cloud" src="duck/ball.webp" alt=""><img class="duck" data-d="rain" src="duck/cry.webp" alt=""></div>
+ <div class="lead"><h1>ゴルフのスコアを、<br>かんたんに記録。</h1><p>＋と−のボタンで打数を入力。<br>一緒に回る人のスコアも、<br>同じ画面で見られます。</p><div class="soon">App Storeで近日公開</div></div>
+</section>
+
+<section id="h1"><div class="wipe"></div><div class="wipe"></div><div class="two">
+ <div class="r" style="position:relative"><div class="hl"><b>1</b>番　パー4</div><div class="w" data-g="4" data-s="pond" data-w="sun"></div><div class="duck runner" id="d1"><img alt=""></div></div>
+ <div><div class="pm"><button id="m" aria-label="1打減らす"><svg viewBox="0 0 40 40"><path d="M5 20H35"/></svg></button><div class="nm" aria-live="polite">パー</div><button id="p" aria-label="1打増やす"><svg viewBox="0 0 40 40"><path d="M5 20H35M20 5V35"/></svg></button></div>
+ <div class="r"><h2>＋と−を<br>押すだけ。</h2><p style="margin-top:16px">最初からパーの数字が入っています。<br>パーなら、そのまま次のホールへ。</p></div></div>
+</div></section>
+
+<section id="h9"><div class="hl"><b>9</b>番　パー5</div><h2 class="r">自分の分を入れれば、<br>全員のスコアがそろう。</h2><div class="four"></div><p class="r">招待リンクを送ると、4人まで一緒に使えます。<br>アプリを入れていない人も、<br class="mb">ブラウザから入力できます。</p></section>
+
+<section id="h12"><div class="rays"></div><div class="side">
+ <div class="r"><div class="hl"><b>12</b>番　パー3</div><div class="in12"><div class="w" data-g="1" data-s="wood" data-w="sun"></div><div class="duck runner" data-pose="ace"><img alt="旗を持って喜ぶカルガモ"></div></div></div>
+ <div class="r" style="position:relative"><h2>ひと目でわかる、<br>スコアの色分け。</h2><p style="margin-top:16px">ホールインワン、バーディー、ボギーなど、<br>結果ごとに色が変わります。</p></div></div>
+ <div class="faces"></div>
+</section>
+
+<section id="h17"><div class="drops"></div><div class="two" style="position:relative">
+ <div class="r"><div class="hl"><b>17</b>番　パー4</div><div class="in17"><div class="w" data-g="8" data-s="sea" data-w="rain"></div><div class="duck runner" data-pose="cry"><img alt="泣くカルガモ"></div></div></div>
+ <div class="r"><h2>天気も一緒に、<br>記録できる。</h2><p style="margin-top:16px">晴れ・くもり・雨から選べます。<br>入力画面の景色も変わります。</p></div>
+ <div class="ph r"><img loading="lazy" src="shot/rain.webp" alt="雨の日の入力画面"></div>
+</div></section>
+
+<section id="end"><div class="two"><div class="r"><div class="hl">ラウンドのあと</div><h2>4人のスコアを、<br>1枚の画像に。</h2><p style="margin-top:16px">全ホールのスコアが1枚にまとまります。<br>そのまま送信も、写真への保存もできます。</p></div><div class="r"><img class="one" loading="lazy" src="shot/one.webp" alt="4人のスコアをまとめた1枚の画像"></div></div></section>
+
+<section id="imp"><div class="two"><div class="r"><div class="hl">使いはじめに</div><h2>前のスコアも、<br>スクショで取り込める。</h2><p style="margin-top:16px">ほかのゴルフアプリの画面を選ぶと、<br>日付・コース・スコアを読み取ります。<br>保存する前に、確認して直せます。</p></div>
+ <div class="imp" role="img" aria-label="スコア一覧のスクリーンショット3枚から、6回分のスコアがグラフに入る"><div class="in" aria-hidden="true"><div class="shs"><div class="sh s1"><u>スコア履歴</u><i><span>10月4日<br><em>みどり湖</em><br>パット 38</span><b>104</b></i><i><span>10月18日<br><em>白樺の丘</em><br>パット 35</span><b>99</b></i></div><div class="sh s2"><u>Rounds</u><i><span><b>108</b>11.01</span><em>風の森</em></i><i><span><b>95</b>11.15</span><em>みどり湖</em></i></div><div class="sh s3"><u>成績表</u><i><em>11/29　白樺の丘</em><span><span><small>OUT</small>52</span><span><small>IN</small>49</span><b>101</b></span></i><i><em>12/13　風の森</em><span><span><small>OUT</small>50</span><span><small>IN</small>48</span><b>98</b></span></i></div></div><div class="gr"><div style="--h:79"><b>104</b></div><div style="--h:56"><b>99</b></div><div style="--h:98"><b>108</b></div><div style="--h:38"><b>95</b></div><div style="--h:66"><b>101</b></div><div style="--h:52"><b>98</b></div></div></div></div>
+</div></section>
+<section id="can"><h2 class="r">そのほかの機能</h2><div class="tl">
+ <div class="r"><div class="w" data-g="2" data-s="pond" data-w="sun"></div><p>パット数も<br>＋と−で記録できます</p></div>
+ <div class="r"><div class="w" data-g="10" data-s="hill" data-w="cloud"></div><p>直近10回の<br>平均スコアがわかります</p></div>
+ <div class="r"><div class="w" data-g="7" data-s="sea" data-w="sun"></div><p>終了後7日以内なら<br>共有スコアも直せます</p></div>
+ <div class="r"><div class="w" data-g="18" data-s="wood" data-w="sun"></div><p>コースを選ぶと<br>パーが自動で入ります</p></div>
+</div></section>
+
+<section id="next"><div class="nx"><div class="w" id="nw" data-s="sea" data-w="sun" role="img" aria-label="変わり続けるスコア"></div><img class="duck" loading="lazy" src="duck/card.webp" alt="スコアカードを持つカルガモ"></div><div style="position:relative;z-index:4"><h2>ゴルフのスコアは、<br>カルガモスコアで。</h2><div class="soon">App Storeで近日公開</div><footer>カルガモスコア</footer></div></section>
+
+<script>
+{
+history.scrollRestoration='manual';
+const DIG={"0": [604.75, 720, "M303 720Q229 720 174 700Q119 680 82 645Q46 610 26 562Q6 515 3 460Q1 433 0 396Q0 359 0 322Q1 284 3 256Q6 201 26 154Q47 108 85 74Q123 39 177 20Q231 0 303 0Q374 0 428 20Q483 39 520 74Q558 108 578 154Q599 201 603 256Q605 284 605 322Q605 359 605 396Q605 433 603 460Q599 515 579 562Q560 610 523 645Q486 680 431 700Q376 720 303 720ZM303 549Q343 549 361 523Q379 497 380 455Q382 426 382 392Q382 358 382 324Q382 289 380 262Q379 222 361 196Q344 169 303 168Q262 169 245 196Q228 222 226 262Q225 289 224 324Q224 358 224 392Q225 426 226 455Q228 497 245 523Q263 549 303 549Z"], "1": [453.84615384615387, 700, "M265 700Q254 700 246 692Q239 685 239 674V234L114 330Q104 336 94 334Q85 332 77 322L4 227Q-1 218 0 207Q2 196 12 190L248 7Q253 3 258 2Q263 0 270 0H427Q438 0 446 8Q454 15 454 26V674Q454 685 446 692Q438 700 427 700Z"], "2": [597, 713, "M26 713Q15 713 8 706Q0 698 0 687V600Q0 593 4 577Q7 561 25 548L83 493Q175 424 236 377Q297 330 328 295Q358 260 358 230Q358 206 346 188Q335 171 301 171Q276 171 261 182Q246 193 238 209Q231 225 227 239Q223 253 213 258Q203 262 190 262H34Q24 262 18 256Q12 250 12 241Q13 188 34 144Q56 101 94 68Q132 35 184 18Q237 0 300 0Q388 0 451 27Q514 54 548 103Q582 152 582 220Q582 272 558 316Q534 361 490 402Q446 443 386 486L337 534H571Q582 534 590 542Q597 550 597 561V687Q597 698 590 706Q582 713 571 713Z"], "3": [619, 710, "M308 710Q225 710 166 690Q108 670 72 640Q35 609 18 574Q1 539 0 509Q0 500 6 494Q12 487 21 487H187Q200 487 207 492Q214 496 220 505Q227 517 239 526Q251 534 268 538Q285 541 309 541Q352 541 374 522Q396 502 396 470Q396 438 374 424Q352 409 311 409H193Q182 409 174 401Q167 393 167 383V314Q167 300 172 290Q178 281 185 277L336 170H66Q55 170 48 162Q40 154 40 144V26Q40 15 48 8Q55 0 66 0H552Q563 0 570 8Q578 15 578 26V132Q578 145 573 154Q568 163 561 168L426 278L430 280Q483 290 526 314Q569 337 594 379Q619 421 619 485Q619 553 578 604Q538 654 468 682Q399 710 308 710Z"], "4": [652, 700, "M357 700Q346 700 338 692Q331 685 331 674V575H26Q15 575 8 568Q0 560 0 549V430Q0 419 4 412Q7 404 11 399L298 17Q312 0 335 0H512Q523 0 530 8Q538 15 538 26V399H626Q638 399 645 406Q652 414 652 425V549Q652 560 644 568Q637 575 626 575H538V674Q538 685 530 692Q523 700 512 700ZM200 408H337V218Z"], "5": [609, 712, "M304 712Q204 712 137 682Q70 651 36 602Q2 552 0 495Q0 486 6 480Q13 473 22 473H189Q204 473 212 479Q220 485 223 491Q233 508 244 520Q255 531 270 536Q285 542 305 542Q327 542 346 532Q365 523 376 504Q388 486 388 459Q388 436 378 418Q367 401 348 390Q330 379 305 379Q285 379 272 384Q260 388 252 394Q244 400 238 404Q231 409 223 409H58Q49 409 42 402Q36 396 36 387L74 32Q76 16 86 8Q97 0 110 0H534Q545 0 552 8Q560 15 560 26V144Q560 154 552 162Q545 170 534 170H243L233 270Q258 253 286 244Q315 236 366 236Q413 236 456 252Q500 269 534 300Q569 330 589 372Q609 414 609 465Q609 533 574 589Q539 645 471 678Q403 712 304 712Z"], "6": [620, 710, "M313 710Q222 710 152 679Q81 648 40 590Q0 533 0 455Q0 424 10 392Q20 360 35 332Q50 303 65 280Q80 258 90 245L260 20Q264 15 273 8Q282 0 297 0H464Q473 0 480 6Q486 13 486 22Q486 26 484 30Q483 33 481 35L351 210Q355 210 360 210Q366 209 369 209Q410 211 454 228Q498 246 536 276Q573 307 596 351Q620 395 620 451Q620 523 582 582Q543 641 474 676Q405 710 313 710ZM311 540Q335 540 356 530Q376 521 388 502Q401 482 401 454Q401 427 388 408Q376 389 356 379Q336 369 311 369Q287 369 266 379Q245 389 233 408Q221 427 221 454Q221 482 234 502Q246 521 266 530Q287 540 311 540Z"], "7": [545, 700, "M110 700Q101 700 94 694Q88 687 88 678Q88 673 90 669L314 178H26Q15 178 8 170Q0 163 0 152V26Q0 15 8 8Q15 0 26 0H519Q531 0 538 8Q545 15 545 26V136Q545 152 542 164Q538 175 533 185L309 677Q305 682 296 691Q288 700 270 700Z"], "8": [613, 720, "M305 720Q224 720 166 702Q108 683 71 652Q34 620 17 580Q0 540 0 496Q0 443 26 402Q52 362 91 339Q59 316 42 282Q25 248 25 205Q25 151 53 104Q81 57 143 28Q205 0 305 0Q406 0 467 28Q528 57 556 103Q584 149 584 203Q584 247 568 281Q552 315 519 339Q562 360 588 402Q613 445 613 498Q613 556 581 606Q549 657 481 688Q413 720 305 720ZM305 572Q331 572 352 563Q373 554 385 537Q397 520 397 497Q397 473 385 456Q373 439 352 430Q331 421 305 421Q280 421 259 430Q238 439 226 456Q214 473 214 497Q214 520 226 537Q238 554 259 563Q280 572 305 572ZM305 283Q330 282 348 274Q367 265 378 250Q388 235 388 216Q388 196 378 181Q367 166 348 158Q330 149 305 149Q281 149 262 158Q244 166 234 181Q224 196 224 216Q224 235 234 250Q244 265 262 274Q281 283 305 283Z"], "9": [610, 710, "M141 710Q132 710 126 704Q119 697 119 688Q119 683 121 680Q123 677 124 675L260 491Q250 493 241 492Q201 489 158 472Q116 455 80 426Q44 396 22 353Q0 310 0 255Q0 206 19 160Q38 114 76 78Q114 42 170 21Q227 0 301 0Q376 0 434 18Q491 37 530 70Q569 104 590 149Q610 194 610 247Q610 294 592 336Q574 377 547 415Q520 453 492 492L346 690Q342 695 334 702Q325 710 308 710ZM304 339Q329 339 348 329Q366 319 377 300Q388 281 388 255Q388 228 377 209Q366 190 347 180Q328 170 304 170Q279 170 260 180Q241 190 230 209Q219 228 219 255Q219 281 230 300Q241 319 260 329Q279 339 304 339Z"]};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const wideQ=matchMedia('(min-width:620px) and (min-aspect-ratio:1/1)');let uid=0;
+// 字の並べ方：横1列（すき間つき）か、スマホの最初の画面だけ縦に2段
+const row=t=>{let x=0;const o=[...t].map(d=>{const g=DIG[d],r=[d,x,(720-g[1])/2,1];x+=g[0]+26;return r});return[o,x-26,720]};
+const stack=t=>[[[t[0],-34,0,1],[t[1],960-DIG[t[1]][0]+38,690,1]],960,1410];
+const shape=(el,t,mode)=>{const[o,W,H]=(mode||row)(t),P=o.map(([d,x,y,s])=>`<path transform="translate(${x} ${y})" d="${DIG[d][2]}"/>`).join('');
+ el.style.aspectRatio=W+'/'+H;const pane=$('.pane',el);pane.style.setProperty('--m',`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${P}</svg>`)}")`);
+ $('.edge',el).setAttribute('viewBox',`0 0 ${W} ${H}`);$('.edge',el).innerHTML=`<g fill="var(--ink)" transform="translate(${H*.017} ${H*.02})">${P}</g><g fill="none" stroke="var(--cream)" stroke-width="13" stroke-linejoin="round">${P}</g>`;
+ const id='f'+(++uid),big=o.map(([d,x,y])=>`<g transform="translate(${x} ${y})"><path d="${DIG[d][2]}"/></g>`).join('');
+ $('.rim',el).setAttribute('viewBox',`0 0 ${W} ${H}`);$('.rim',el).innerHTML=`<defs><filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="11"/></filter><mask id="${id}m" maskUnits="userSpaceOnUse" x="-200" y="-200" width="${W+400}" height="${H+400}"><rect x="-200" y="-200" width="${W+400}" height="${H+400}" fill="#fff"/><g fill="#000">${big}</g></mask></defs><g filter="url(#${id})" opacity=".5"><g transform="translate(13 18)"><rect x="-200" y="-200" width="${W+400}" height="${H+400}" fill="#0b241b" mask="url(#${id}m)"/></g></g>`};
+const FAM='<div class="walk"><img src="ds/walk.webp" alt="" style="left:0"><img src="ds/chick.webp" alt="" style="left:-9%"><img src="ds/chick.webp" alt="" style="left:-16%"><img src="ds/chick.webp" alt="" style="left:-23%"></div>';
+const make=(el,fam)=>{const s=el.dataset.s,all=el.id==='hw';const ws=all?['sun','cloud','rain']:[el.dataset.w];
+ el.innerHTML=`<svg class="edge" preserveAspectRatio="none" aria-hidden="true"></svg><div class="pane"><div class="vw">${ws.map(w=>`<div class="sc ${w}" style="--i:url(img/s_${s}_${w}.webp)"></div>`).join('')}</div>${ws.map(w=>`<div class="fx ${w}${w==='rain'?' drops':''}"></div>`).join('')}${fam?FAM:''}<svg class="rim" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"></svg></div>`};
+const pop=el=>{el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')};
+// 最初の画面
+const top=$('#top'),hw=$('#hw');hw.dataset.w='sun';make(hw,true);
+let nwT='74';const nw=$('#nw');make(nw,true);
+const lay=()=>{shape(hw,'83',wideQ.matches?row:stack);hw.style.setProperty('--wh',wideQ.matches?'19%':'11%');nw.style.setProperty('--wh',wideQ.matches?'19%':'11%');shape(nw,nwT,wideQ.matches?row:stack)};lay();wideQ.addEventListener('change',lay);
+const wx=(w)=>{top.dataset.w=hw.dataset.w=w;$$('.wx button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w));$$('img.duck',top).forEach(d=>d.classList.toggle('on',d.dataset.d===w))};wx('sun');
+let auto=!calm,wi=0;$$('.wx button').forEach(b=>b.onclick=()=>{auto=false;wx(b.dataset.w)});
+setInterval(()=>{if(auto&&!top.classList.contains('off'))wx(['sun','cloud','rain'][++wi%3])},5200);
+// それぞれの窓
+$$('.w[data-g]').forEach(e=>{make(e);shape(e,e.dataset.g)});
+// 1番：押せる
+const L=(v,p)=>{const d=v-p;if(v===1)return['red','cream','ace','ホールインワン'];if(d<=-2)return['org','ink','shock','イーグル'];if(d===-1)return['yel','ink','joy','バーディー'];if(d===0)return['cream','ink','ball','パー'];if(d===1)return['sky','ink','think','ボギー'];if(d===2)return['sal','ink','putt','ダブルボギー'];return['deep','cream',d===3?'sad':d===4?'cry':'dizzy','+'+d]};
+const s1=$('#h1'),w1=$('.w',s1),WP=$$('.wipe',s1);let v=4,wi2=0;
+
+// カルガモの動き：前のカルガモが走り去るのと同時に、反対側から色を連れて走ってくる→止まってはずむ→表情
+const got={};const load=n=>got[n]||(got[n]=fetch(`duck/${n}.webp`).then(r=>{if(!r.ok)throw 0;return r.blob()}).catch(()=>null));
+const face=async(img,n)=>{const b=await load(n);if(img._u)URL.revokeObjectURL(img._u);img._u=null;if(b){const u=URL.createObjectURL(b);img.onerror=()=>{img.onerror=null;img.src=`duck/${n}.webp`};img._u=u;img.src=u}else img.src=`duck/${n}.webp`;try{await img.decode()}catch(e){}};
+const MS=880,EASE='cubic-bezier(.3,.45,.35,1)';
+class Run{constructor(el,pose,sweep){this.el=el;this.img=$('img',el);this.pose=pose;this.look=null;this.sweep=sweep;this.busy=false;this.has=false}
+ async go(pose,dir=1,look){this.pose=pose;this.dir=dir;this.look=look;
+  if(calm){await face(this.img,pose);this.has=true;if(look)this.sweep(look,dir,true);return}
+  if(this.busy)return;this.busy=true;if(this.hop){this.hop.cancel();this.hop=null}
+  const now=this.pose,d=this.dir,lk=this.look,el=this.el,im=this.img,W=Math.max(el.closest('section').clientWidth,360),f=d<0?'scaleX(-1)':'';if(lk)ready(lk,d);
+  if(!this.has)el.style.opacity=0;await Promise.all([load('run'),load(now)]);
+  if(this.has){const g=el.cloneNode(true);g.removeAttribute('id');const gi=$('img',g);gi.src='duck/run.webp';gi.style.transform=f;g.style.cssText='';el.after(g);g.animate([{transform:'none'},{transform:`translateX(${d*W}px)`}],{duration:MS*.8,easing:'cubic-bezier(.4,.1,.7,.8)',fill:'forwards'}).onfinish=()=>g.remove();el.style.opacity=0}
+  await face(im,'run');im.style.transform=f;const a=el.animate([{transform:`translateX(${-d*W}px)`},{transform:'none'}],{duration:MS,easing:EASE,fill:'backwards'});el.style.opacity='';if(lk)this.sweep(lk,d);
+  await a.finished.catch(()=>{});await new Promise(q=>setTimeout(q,60));await face(im,now);im.style.transform='';this.has=true;
+  [-1,1].forEach(q=>[0,1].forEach(j=>{const p=document.createElement('i');p.className='puff';p.style.left=q<0?'12%':'72%';el.append(p);p.animate([{transform:'scale(.3)',opacity:.9},{transform:`translate(${q*(70+j*90)}%,${-30-j*50}%) scale(${1.1-j*.4})`,opacity:0}],{duration:460,easing:'ease-out'}).onfinish=()=>p.remove()}));
+  el.style.transformOrigin='50% 100%';this.hop=el.animate([{transform:'scale(1.12,.8)'},{transform:'scale(.96,1.07)',offset:.38},{transform:'scale(1.05,.92)',offset:.72},{transform:'none'}],{duration:480,easing:'ease-in-out'});
+  this.busy=false;if(this.pose!==now)this.go(this.pose,this.dir,this.look)}}
+// 色の板は2枚を交互に使う。前の板は次の板が全部おおってから外へ出すので、下の色が見えることがない
+const ready=(l,d)=>{const p=WP[wi2],W=p.offsetWidth;p.style.zIndex=1;WP[1-wi2].style.zIndex=0;p.style.transform=`translate3d(${-d*W}px,0,0)`;p.style.background=`var(--${l[0]})`};
+const sweep=(l,d,fast)=>{const p=WP[wi2],o=WP[1-wi2],W=p.offsetWidth;const ink=()=>s1.style.setProperty('--k',`var(--${l[1]})`);if(fast){s1.style.setProperty('--f',`var(--${l[0]})`);ink();return}
+ wi2=1-wi2;setTimeout(ink,MS*.3);const a=p.animate([{transform:`translate3d(${-d*W}px,0,0)`},{transform:'translate3d(0,0,0)'}],{duration:MS,easing:EASE,fill:'both'});a.onfinish=()=>{p.style.transform='translate3d(0,0,0)';requestAnimationFrame(()=>requestAnimationFrame(()=>{a.cancel();s1.style.setProperty('--f',`var(--${l[0]})`);o.style.transform=`translate3d(${-W}px,0,0)`}))}};
+const R1=new Run($('#d1'),'ball',sweep);
+const set=n=>{n=Math.max(1,Math.min(9,n));if(n===v)return;const dir=n>v?1:-1;v=n;const l=L(v,4);shape(w1,String(v));if(!calm)w1.animate([{transform:`translateY(${dir*16}%) scale(.94,.8)`},{transform:'translateY(-3%) scale(1.01,1.05)',offset:.6},{transform:'none'}],{duration:430,easing:'ease-out'});$('.nm',s1).textContent=l[3];R1.go(l[2],dir,l)};
+$('#p').onclick=()=>set(v+1);$('#m').onclick=()=>set(v-1);
+// 9番：1つの景色を4人の数字で分ける
+const four=$('.four');four.innerHTML=[['自分',7],['佐藤',5],['高橋',4],['中村',8]].map(([n,g])=>`<figure><div style="position:relative"><svg class="gh" viewBox="0 0 ${DIG[g][0]} 720"><path d="${DIG[g][2]}"/></svg><div class="w" data-s="pond" data-w="cloud" data-k="${g}"></div></div><figcaption>${n}</figcaption></figure>`).join('');
+$$('.w',four).forEach((e,i)=>{make(e);shape(e,e.dataset.k)});
+const pano=()=>$$('.w',four).forEach((e,i)=>{const W=wideQ.matches;e.style.setProperty('--bs',W?'420% auto':'215% auto');e.style.setProperty('--bx',W?i*33.3+'%':i%2*100+'%');e.style.setProperty('--by',W?'62%':i>1?'92%':'30%')});pano();wideQ.addEventListener('change',pano);
+// 顔
+$('.faces').innerHTML=[[1,3,'ホールインワン'],[3,5,'イーグル'],[3,4,'バーディー'],[4,4,'パー'],[5,4,'ボギー'],[6,4,'ダブルボギー'],[7,4,'+3'],[8,4,'+4']].map(([a,p,t])=>{const l=L(a,p);return`<div style="background:var(--${l[0]});color:var(--${l[1]})${a===7?';background:#2B6350':''}"><span>${t}</span><b class="n">${a}</b><img loading="lazy" src="ds/${l[2]}.webp" alt=""></div>`}).join('');
+// 取り込み：スクショの数字が、グラフへ飛んで棒になる
+{const im=$('.imp'),box=$('.in',im),nb=$$('.sh i b',im),bars=$$('.gr div',im);
+const fly=i=>{const a=nb[i],b=bars[i],o=box.getBoundingClientRect(),r=a.getBoundingClientRect();a.classList.add('go');
+ const g=b.parentElement.getBoundingClientRect(),w=b.offsetWidth,x=b.offsetLeft+g.left-o.left,c=document.createElement('div');c.className='chip';c.textContent=a.textContent;box.append(c);
+ const x0=r.left-o.left,y0=r.top-o.top,x1=x+w/2-c.offsetWidth/2,y1=g.bottom-o.top-c.offsetHeight-g.width*.07;
+ c.animate([{transform:`translate(${x0}px,${y0}px)`},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-g.width*.16}px) scale(1.25)`,offset:.45,easing:'ease-in'},{transform:`translate(${x1}px,${y1}px) scale(.85)`}],{duration:620,easing:'ease-out',fill:'both'}).onfinish=()=>{c.remove();b.classList.add('up')}};
+if(calm){im.classList.add('on');bars.forEach(b=>b.classList.add('up'))}else{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){o.disconnect();im.classList.add('on');bars.forEach((_,i)=>setTimeout(fly,1250+i*260,i))}},{threshold:.55});o.observe(im)}}
+// 見えたら動かす、見えないものは止める
+if(calm){$$('.four figure').forEach(f=>f.classList.add('on'))}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -4% 0px'});$$('.r').forEach(e=>io.observe(e));
+const f4=new IntersectionObserver(es=>{if(es[0].isIntersecting){f4.disconnect();$$('figure',four).forEach((f,i)=>setTimeout(()=>f.classList.add('on'),[200,1500,1000,2100][i]))}},{threshold:.35});f4.observe(four);
+const act=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('off',!e.isIntersecting)));$$('section').forEach(e=>act.observe(e));
+// 見えたら走ってくる
+[...$$('.runner[data-pose]').map(e=>new Run(e,e.dataset.pose)),R1].forEach(q=>{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){o.disconnect();if(!q.has&&!q.busy)q.go(q.pose,1)}},{threshold:.5});o.observe(q.el.parentElement)});
+const pre=new IntersectionObserver(e=>{if(e[0].isIntersecting){pre.disconnect();['run','ball','think','joy','putt','shock','sad','cry','ace','dizzy'].reduce((p,n)=>p.then(()=>load(n)),Promise.resolve())}},{rootMargin:'300px'});pre.observe(s1);
+// 窓の向こうは、動くと少しずれて見える
+if(!calm){const ws=$$('.w');let mx=0,tick=false;const par=()=>{tick=false;const h=innerHeight;ws.forEach(e=>{if(e.closest('.off'))return;const r=e.getBoundingClientRect(),c=(r.top+r.height/2-h/2)/h;e.style.setProperty('--dy',(Math.max(-1,Math.min(1,c))*-5.5).toFixed(2));e.style.setProperty('--dx',(mx*-3).toFixed(2))})};const q=()=>{if(!tick){tick=true;requestAnimationFrame(par)}};addEventListener('scroll',q,{passive:true});addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/innerWidth*2-1;q()}},{passive:true});q();
+ const N=['91','78','86','99','82','75','94','88','79'];let ni=0;setInterval(()=>{if($('#next').classList.contains('off')||document.hidden)return;nwT=N[ni++%N.length];shape(nw,nwT,wideQ.matches?row:stack);pop(nw)},1700)}
+}
+</script></body></html>

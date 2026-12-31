@@ -3,9 +3,9 @@
 <title>カルガモスコア｜ゴルフのスコアを、かんたんに記録。</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="description" content="＋と−のボタンで打数を入力するゴルフのスコアアプリ。一緒に回る人のスコアも、同じ画面で見られます。">
+<meta name="description" content="＋と−で打数を入力するゴルフのスコアアプリ。1人が入れると、一緒に回るみんなの画面にも入ります。ほかのアプリのスコアは、スクショで取り込めます。">
 <link rel="canonical" href="https://karugamoscore.github.io/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="カルガモスコア"><meta property="og:title" content="カルガモスコア｜ゴルフのスコアを、かんたんに記録。"><meta property="og:description" content="＋と−のボタンで打数を入力するゴルフのスコアアプリ。一緒に回る人のスコアも、同じ画面で見られます。"><meta property="og:url" content="https://karugamoscore.github.io/"><meta property="og:image" content="https://karugamoscore.github.io/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="カルガモスコア"><meta property="og:title" content="カルガモスコア｜ゴルフのスコアを、かんたんに記録。"><meta property="og:description" content="＋と−で打数を入力するゴルフのスコアアプリ。1人が入れると、一緒に回るみんなの画面にも入ります。ほかのアプリのスコアは、スクショで取り込めます。"><meta property="og:url" content="https://karugamoscore.github.io/"><meta property="og:image" content="https://karugamoscore.github.io/og.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFCB3D"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@800&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
@@ -68,11 +68,19 @@ section{position:relative;overflow:hidden;padding:56px var(--pad) 64px}
 .nm{font-size:23px;font-weight:900;text-align:center;line-height:1.3}
 /* 9番 */
 #h9{background:var(--sky)}
-.four{align-items:end;display:grid;grid-template-columns:1fr 1fr;gap:22px 14px;margin:30px 0 36px}
-.four figure{position:relative}.four figcaption{margin-top:8px;font-weight:900;font-size:17px}
-.four .gh{position:absolute;inset:0;fill:none;stroke:var(--ink);stroke-width:9;stroke-dasharray:2 22;stroke-linecap:round;overflow:visible}
-.four .w{transform:scale(.7,0);transform-origin:50% 100%;transition:transform .7s cubic-bezier(.2,1.5,.4,1)}.four .on .w{transform:none}.four .on .gh{opacity:0}
-#h9 h2{font-size:clamp(26px,8vw,48px)}
+#h9 h2{font-size:clamp(26px,8vw,48px)}.try{margin-top:12px}
+.net{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0 30px}
+.fp{background:#fff;border:5px solid var(--ink);border-radius:30px;padding:12px 10px 12px;display:grid;gap:3px;transition:transform .18s}
+.fp.hit{transform:scale(1.045)}
+.fp h3{font-size:15px;font-weight:900;line-height:1.3;text-align:center}.fp h3 small{display:block;font-size:12px;font-weight:700;opacity:.75}
+.fp ul{list-style:none;padding:0;margin:4px 0 6px}
+.fp li{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;font-size:15px;line-height:1.2;border-radius:12px}.fp li.me{background:var(--cream)}
+.fp li b{width:36px;height:36px;border-radius:50%;display:grid;place-content:center;font:800 19px/1 Rubik,sans-serif;box-shadow:inset 0 0 0 2.5px #dfe3da;color:#9aa69f}
+.fp li b.in{box-shadow:none}.fp li.me b.in{box-shadow:0 0 0 2.5px #fff}
+.fp button{height:48px;border-radius:24px;background:var(--ink);display:grid;place-content:center}.fp button:active{transform:scale(.96)}
+.fp button svg{width:26px;stroke:var(--cream);stroke-width:7;stroke-linecap:round}
+.dot{position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;display:grid;place-content:center;font:800 17px/1 Rubik,sans-serif;z-index:5;pointer-events:none;box-shadow:0 0 0 3px #fff}
+.tx{display:grid;gap:12px}.tx p:first-child{font-size:1.18em;font-weight:900}
 /* 12番 */
 #h12{background:var(--red);color:var(--cream);padding-bottom:0}
 #h12 .rays{position:absolute;left:50%;top:34%;width:260vmax;height:260vmax;margin:-130vmax;background:repeating-conic-gradient(#fff1 0 9deg,transparent 9deg 18deg);animation:spin 90s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
@@ -91,7 +99,9 @@ section{position:relative;overflow:hidden;padding:56px var(--pad) 64px}
 #end{background:var(--org)}
 .one{width:min(76vw,360px);margin:34px auto 0;border-radius:18px;transform:rotate(-3deg);box-shadow:14px 16px 0 var(--ink)}
 /* 取り込み */
-#imp{background:var(--sky)}#imp h2{font-size:clamp(24px,7.9vw,44px)}
+#imp{background:var(--deep);color:var(--cream)}#imp h2{font-size:clamp(24px,7.4vw,44px)}#imp .gr{color:var(--ink);box-shadow:2.4cqw 2.8cqw 0 #0F2C22}
+.st{list-style:none;padding:0;margin:20px 0 18px;counter-reset:s;display:grid;gap:10px}.st li{counter-increment:s;display:flex;align-items:center;gap:12px;font-size:1.12em;font-weight:900;line-height:1.4}
+.st li::before{content:counter(s);flex:none;width:34px;height:34px;border-radius:50%;background:var(--yel);color:var(--ink);display:grid;place-content:center;font:800 17px/1 Rubik,sans-serif}.sm{font-size:.82em;opacity:.8;margin-top:8px}
 .imp{container-type:inline-size;position:relative;margin-top:34px;width:100%;max-width:440px;margin-inline:auto}
 .imp .in{position:relative;font-size:4cqw}
 .shs{position:relative;height:47cqw}
@@ -141,20 +151,23 @@ footer{font-size:14px;margin-top:34px}
  #h1 .w{width:min(46vw,84svh)}#h1 .duck{height:min(25vw,46svh);right:auto;left:min(29vw,54svh)}
  .pm{justify-content:flex-start;gap:28px;margin:0 0 4vw}.nm{min-width:7.2em;font-size:clamp(20px,2vw,32px)}
  .pm button{width:clamp(72px,8vw,120px);height:clamp(72px,8vw,120px)}
- #h9 h2{font-size:clamp(28px,4.6vw,84px)}.four{align-items:end;grid-template-columns:repeat(4,1fr);gap:2vw;margin:3.4vw 0 3.4vw}
+ #h9 h2{font-size:clamp(28px,4.6vw,84px)}.net{grid-template-columns:repeat(4,1fr);gap:1.8vw;margin:2.2vw 0 2.6vw}
+ .fp{border-width:clamp(4px,.5vw,8px);border-radius:clamp(22px,2.6vw,42px);padding:clamp(10px,1.2vw,20px)}.fp h3,.fp li{font-size:clamp(13px,1.35vw,21px)}.fp h3 small{font-size:clamp(11px,1vw,16px)}
+ .fp li b{width:clamp(32px,3.2vw,52px);height:clamp(32px,3.2vw,52px);font-size:clamp(17px,1.7vw,28px)}
+ .tx{grid-template-columns:auto auto;justify-content:start;gap:4vw}.tx p:first-child{font-size:1.12em}
  .side{display:grid;grid-template-columns:1.2fr 1fr;gap:5vw;align-items:end}
  #h12 .in12{height:min(44vw,80svh);margin:0}#h12 .w{margin-left:3vw}#h12 .duck{right:auto;left:min(17vw,31svh);height:70%}
  .faces{grid-template-columns:repeat(8,1fr);margin-top:5vw}.faces div{font-size:clamp(11px,1.1vw,17px)}.faces b{font-size:clamp(26px,3.4vw,58px)}
  #h17 .in17{margin:0}#h17 .w{width:min(39vw,78svh);margin-left:-2vw}#h17 .duck{height:min(20vw,40svh);right:auto;left:min(21vw,42svh)}
  #h17 .two{grid-template-columns:1.3fr 1fr .62fr;gap:3vw}.ph{width:100%;max-width:300px;margin:0}
- #imp .two{grid-template-columns:1fr .9fr}#imp h2{font-size:clamp(26px,3.9vw,72px)}.imp{margin-top:0;max-width:min(40vw,74svh)}
+ #imp .two{grid-template-columns:1fr .9fr}#imp h2{font-size:clamp(24px,3.4vw,64px)}.imp{margin-top:0;max-width:min(40vw,74svh)}
  #end .two{grid-template-columns:1fr .8fr}.one{margin:0 auto;width:min(34vw,380px)}
  .tl{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:3vw;margin-top:4vw}.tl .w{height:min(14vw,250px)}.tl p{font-size:clamp(14px,1.5vw,23px)}
  #next{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:4vw}#nw{width:min(56vw,112svh)}#next .nx{margin:0 0 0 -2vw;align-self:center}#next .duck{height:min(22vw,42svh);left:auto;right:-2vw;bottom:-2vw}
 }
 @media(min-width:620px) and (max-width:860px) and (min-aspect-ratio:1/1){
  #hw{width:min(62vw,138svh)}#top .duck{left:27vw}.lead{width:31vw}.lead p{font-size:12px}.soon{font-size:12px;padding:6px 14px}
- .side p,#h17 p{font-size:12px}#h12 h2{font-size:25px}.side{grid-template-columns:1.36fr 1fr;gap:4vw}
+ .side p,#h17 p,#imp p,.tx p{font-size:12px}.tx p:first-child{font-size:13px}#h12 h2{font-size:25px}.side{grid-template-columns:1.36fr 1fr;gap:4vw}
  .pm{gap:12px}.pm button{width:66px;height:66px}.pm svg{width:28px}.nm{min-width:6.6em;font-size:18px}.tl p{font-size:12.5px}.faces div{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.r{opacity:1;transform:none}}
@@ -164,7 +177,7 @@ footer{font-size:14px;margin-top:34px}
  <div class="logo">カルガモスコア</div>
  <div class="wx" role="group" aria-label="天気を変える"><button data-w="sun">晴れ</button><button data-w="cloud">くもり</button><button data-w="rain">雨</button></div>
  <div class="stage"><div class="w" id="hw" data-s="hill" role="img" aria-label="83。数字の中にゴルフ場の景色が見える"></div><img class="duck on" data-d="sun" src="duck/joy.webp" alt=""><img class="duck" data-d="cloud" src="duck/ball.webp" alt=""><img class="duck" data-d="rain" src="duck/cry.webp" alt=""></div>
- <div class="lead"><h1>ゴルフのスコアを、<br>かんたんに記録。</h1><p>＋と−のボタンで打数を入力。<br>一緒に回る人のスコアも、<br>同じ画面で見られます。</p><div class="soon">App Storeで近日公開</div></div>
+ <div class="lead"><h1>ゴルフのスコアを、<br>かんたんに記録。</h1><p>1人が入れると、<br>みんなの画面にも入る。<br>ほかのアプリのスコアも、<br>スクショで引っ越し。</p><div class="soon">App Storeで近日公開</div></div>
 </section>
 
 <section id="h1"><div class="wipe"></div><div class="wipe"></div><div class="two">
@@ -173,7 +186,14 @@ footer{font-size:14px;margin-top:34px}
  <div class="r"><h2>＋と−を<br>押すだけ。</h2><p style="margin-top:16px">最初からパーの数字が入っています。<br>パーなら、そのまま次のホールへ。</p></div></div>
 </div></section>
 
-<section id="h9"><div class="hl"><b>9</b>番　パー5</div><h2 class="r">自分の分を入れれば、<br>全員のスコアがそろう。</h2><div class="four"></div><p class="r">招待リンクを送ると、4人まで一緒に使えます。<br>アプリを入れていない人も、<br class="mb">ブラウザから入力できます。</p></section>
+<section id="h9"><div class="hl"><b>9</b>番　パー5</div><h2 class="r">1人が入れると、<br>みんなの画面にも入る。</h2>
+ <p class="r try">どれかの＋を押してみてください。</p>
+ <div class="net"></div>
+ <div class="tx r"><p>自分の分だけでも、<br class="mb">4人分まとめてでも入れられます。</p><p>招待リンクを送ると、<br class="mb">4人まで一緒に使えます。<br>アプリを入れていない人も、<br>ブラウザから参加できます。</p></div></section>
+
+<section id="imp"><div class="two"><div class="r"><div class="hl">使いはじめに</div><h2>ほかのアプリのスコアも、<br>スクショで引っ越し。</h2><ol class="st"><li>スコア一覧のスクショを選ぶ</li><li>読み取った内容を確かめる</li><li>前のラウンドがまとめて入る</li></ol><p>日付・コース・スコアを読み取ります。<br>スマホの中だけで行い、<br class="mb">画像を外に送ることはありません。</p><p class="sm">アプリや画面によっては、読み取れないことがあります。</p></div>
+ <div class="imp" role="img" aria-label="スコア一覧のスクリーンショット3枚から、6回分のスコアがグラフに入る"><div class="in" aria-hidden="true"><div class="shs"><div class="sh s1"><u>スコア履歴</u><i><span>10月4日<br><em>みどり湖</em><br>パット 38</span><b>104</b></i><i><span>10月18日<br><em>白樺の丘</em><br>パット 35</span><b>99</b></i></div><div class="sh s2"><u>Rounds</u><i><span><b>108</b>11.01</span><em>風の森</em></i><i><span><b>95</b>11.15</span><em>みどり湖</em></i></div><div class="sh s3"><u>成績表</u><i><em>11/29　白樺の丘</em><span><span><small>OUT</small>52</span><span><small>IN</small>49</span><b>101</b></span></i><i><em>12/13　風の森</em><span><span><small>OUT</small>50</span><span><small>IN</small>48</span><b>98</b></span></i></div></div><div class="gr"><div style="--h:79"><b>104</b></div><div style="--h:56"><b>99</b></div><div style="--h:98"><b>108</b></div><div style="--h:38"><b>95</b></div><div style="--h:66"><b>101</b></div><div style="--h:52"><b>98</b></div></div></div></div>
+</div></section>
 
 <section id="h12"><div class="rays"></div><div class="side">
  <div class="r"><div class="hl"><b>12</b>番　パー3</div><div class="in12"><div class="w" data-g="1" data-s="wood" data-w="sun"></div><div class="duck runner" data-pose="ace"><img alt="旗を持って喜ぶカルガモ"></div></div></div>
@@ -189,9 +209,6 @@ footer{font-size:14px;margin-top:34px}
 
 <section id="end"><div class="two"><div class="r"><div class="hl">ラウンドのあと</div><h2>4人のスコアを、<br>1枚の画像に。</h2><p style="margin-top:16px">全ホールのスコアが1枚にまとまります。<br>そのまま送信も、写真への保存もできます。</p></div><div class="r"><img class="one" loading="lazy" src="shot/one.webp" alt="4人のスコアをまとめた1枚の画像"></div></div></section>
 
-<section id="imp"><div class="two"><div class="r"><div class="hl">使いはじめに</div><h2>前のスコアも、<br>スクショで取り込める。</h2><p style="margin-top:16px">ほかのゴルフアプリの画面を選ぶと、<br>日付・コース・スコアを読み取ります。<br>保存する前に、確認して直せます。</p></div>
- <div class="imp" role="img" aria-label="スコア一覧のスクリーンショット3枚から、6回分のスコアがグラフに入る"><div class="in" aria-hidden="true"><div class="shs"><div class="sh s1"><u>スコア履歴</u><i><span>10月4日<br><em>みどり湖</em><br>パット 38</span><b>104</b></i><i><span>10月18日<br><em>白樺の丘</em><br>パット 35</span><b>99</b></i></div><div class="sh s2"><u>Rounds</u><i><span><b>108</b>11.01</span><em>風の森</em></i><i><span><b>95</b>11.15</span><em>みどり湖</em></i></div><div class="sh s3"><u>成績表</u><i><em>11/29　白樺の丘</em><span><span><small>OUT</small>52</span><span><small>IN</small>49</span><b>101</b></span></i><i><em>12/13　風の森</em><span><span><small>OUT</small>50</span><span><small>IN</small>48</span><b>98</b></span></i></div></div><div class="gr"><div style="--h:79"><b>104</b></div><div style="--h:56"><b>99</b></div><div style="--h:98"><b>108</b></div><div style="--h:38"><b>95</b></div><div style="--h:66"><b>101</b></div><div style="--h:52"><b>98</b></div></div></div></div>
-</div></section>
 <section id="can"><h2 class="r">そのほかの機能</h2><div class="tl">
  <div class="r"><div class="w" data-g="2" data-s="pond" data-w="sun"></div><p>パット数も<br>＋と−で記録できます</p></div>
  <div class="r"><div class="w" data-g="10" data-s="hill" data-w="cloud"></div><p>直近10回の<br>平均スコアがわかります</p></div>
@@ -255,10 +272,19 @@ const sweep=(l,d,fast)=>{const p=WP[wi2],o=WP[1-wi2],W=p.offsetWidth;const ink=(
 const R1=new Run($('#d1'),'ball',sweep);
 const set=n=>{n=Math.max(1,Math.min(9,n));if(n===v)return;const dir=n>v?1:-1;v=n;const l=L(v,4);shape(w1,String(v));if(!calm)w1.animate([{transform:`translateY(${dir*16}%) scale(.94,.8)`},{transform:'translateY(-3%) scale(1.01,1.05)',offset:.6},{transform:'none'}],{duration:430,easing:'ease-out'});$('.nm',s1).textContent=l[3];R1.go(l[2],dir,l)};
 $('#p').onclick=()=>set(v+1);$('#m').onclick=()=>set(v-1);
-// 9番：1つの景色を4人の数字で分ける
-const four=$('.four');four.innerHTML=[['自分',7],['佐藤',5],['高橋',4],['中村',8]].map(([n,g])=>`<figure><div style="position:relative"><svg class="gh" viewBox="0 0 ${DIG[g][0]} 720"><path d="${DIG[g][2]}"/></svg><div class="w" data-s="pond" data-w="cloud" data-k="${g}"></div></div><figcaption>${n}</figcaption></figure>`).join('');
-$$('.w',four).forEach((e,i)=>{make(e);shape(e,e.dataset.k)});
-const pano=()=>$$('.w',four).forEach((e,i)=>{const W=wideQ.matches;e.style.setProperty('--bs',W?'420% auto':'215% auto');e.style.setProperty('--bx',W?i*33.3+'%':i%2*100+'%');e.style.setProperty('--by',W?'62%':i>1?'92%':'30%')});pano();wideQ.addEventListener('change',pano);
+// 9番：だれかが＋を押すと、4台とも同じ数字になる
+{const net=$('.net'),NM=['自分','佐藤','高橋','中村'],SM=['アプリ','アプリ','アプリ','ブラウザで参加'],sc=[null,null,null,null];let hand=false,shown=false,ai=0;
+net.innerHTML=NM.map((n,i)=>`<div class="fp"><h3>${n}のスマホ<small>${SM[i]}</small></h3><ul>${NM.map((m,j)=>`<li class="${i===j?'me':''}"><span>${m}</span><b>−</b></li>`).join('')}</ul><button aria-label="${n}の打数を1増やす"><svg viewBox="0 0 40 40"><path d="M5 20H35M20 5V35"/></svg></button></div>`).join('');
+const ph=$$('.fp',net),cell=(p,m)=>$$('li b',ph[p])[m];
+const paint=(p,m,v)=>{const b=cell(p,m),l=L(v,5);b.textContent=v;b.className='in';b.style.background=`var(--${l[0]})`;b.style.color=`var(--${l[1]})`;if(!calm)b.animate([{transform:'scale(.5)'},{transform:'scale(1.28)',offset:.5},{transform:'none'}],{duration:340,easing:'ease-out'})};
+const push=(m,v)=>{sc[m]=v;paint(m,m,v);const o=net.getBoundingClientRect(),c=(p)=>{const r=cell(p,m).getBoundingClientRect();return[r.left-o.left+r.width/2-16,r.top-o.top+r.height/2-16]},[x0,y0]=c(m);
+ ph[m].classList.add('hit');setTimeout(()=>ph[m].classList.remove('hit'),200);
+ ph.forEach((_,p)=>{if(p===m)return;if(calm)return paint(p,m,v);const l=L(v,5),d=document.createElement('i'),[x1,y1]=c(p);d.className='dot n';d.textContent=v;d.style.cssText=`background:var(--${l[0]});color:var(--${l[1]});font-style:normal`;net.append(d);
+  d.animate([{transform:`translate(${x0}px,${y0}px) scale(.6)`},{transform:`translate(${(x0+x1)/2}px,${(y0+y1)/2-34}px) scale(1.25)`,offset:.5},{transform:`translate(${x1}px,${y1}px)`}],{duration:620,easing:'ease-in-out',fill:'both'}).onfinish=()=>{d.remove();if(sc[m]===v)paint(p,m,v)}})};
+$$('button',net).forEach((b,i)=>b.onclick=()=>{hand=true;push(i,sc[i]==null?5:sc[i]%9+1)});
+const PLAN=[[0,5],[1,4],[2,6],[3,5],[0,6],[2,7],[1,3],[3,4]];
+if(calm)PLAN.slice(0,4).forEach(([m,v])=>push(m,v));
+else new IntersectionObserver(e=>{shown=e[0].isIntersecting},{threshold:.3}).observe(net),setInterval(()=>{if(shown&&!hand&&!document.hidden)push(...PLAN[ai++%PLAN.length])},1500)}
 // 顔
 $('.faces').innerHTML=[[1,3,'ホールインワン'],[3,5,'イーグル'],[3,4,'バーディー'],[4,4,'パー'],[5,4,'ボギー'],[6,4,'ダブルボギー'],[7,4,'+3'],[8,4,'+4']].map(([a,p,t])=>{const l=L(a,p);return`<div style="background:var(--${l[0]});color:var(--${l[1]})${a===7?';background:#2B6350':''}"><span>${t}</span><b class="n">${a}</b><img loading="lazy" src="ds/${l[2]}.webp" alt=""></div>`}).join('');
 // 取り込み：スクショの数字が、グラフへ飛んで棒になる
@@ -269,9 +295,7 @@ const fly=i=>{const a=nb[i],b=bars[i],o=box.getBoundingClientRect(),r=a.getBound
  c.animate([{transform:`translate(${x0}px,${y0}px)`},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-g.width*.16}px) scale(1.25)`,offset:.45,easing:'ease-in'},{transform:`translate(${x1}px,${y1}px) scale(.85)`}],{duration:620,easing:'ease-out',fill:'both'}).onfinish=()=>{c.remove();b.classList.add('up')}};
 if(calm){im.classList.add('on');bars.forEach(b=>b.classList.add('up'))}else{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){o.disconnect();im.classList.add('on');bars.forEach((_,i)=>setTimeout(fly,1250+i*260,i))}},{threshold:.55});o.observe(im)}}
 // 見えたら動かす、見えないものは止める
-if(calm){$$('.four figure').forEach(f=>f.classList.add('on'))}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -4% 0px'});$$('.r').forEach(e=>io.observe(e));
-const f4=new IntersectionObserver(es=>{if(es[0].isIntersecting){f4.disconnect();$$('figure',four).forEach((f,i)=>setTimeout(()=>f.classList.add('on'),[200,1500,1000,2100][i]))}},{threshold:.35});f4.observe(four);
 const act=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('off',!e.isIntersecting)));$$('section').forEach(e=>act.observe(e));
 // 見えたら走ってくる
 [...$$('.runner[data-pose]').map(e=>new Run(e,e.dataset.pose)),R1].forEach(q=>{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){o.disconnect();if(!q.has&&!q.busy)q.go(q.pose,1)}},{threshold:.5});o.observe(q.el.parentElement)});
